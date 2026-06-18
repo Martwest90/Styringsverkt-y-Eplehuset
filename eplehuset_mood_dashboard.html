@@ -1,0 +1,807 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Eplehuset × Mood — Styringsverktøy</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:#F4F4F6;color:#2F2B2B;font-size:13px}
+
+/* ── TOPBAR ── */
+.topbar{background:#fff;border-bottom:1px solid #E8E8EC;padding:0 24px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:200;box-shadow:0 1px 4px rgba(0,0,0,.06)}
+.topbar-left{display:flex;align-items:center;gap:12px}
+.logo-mood{background:#585FFF;color:#fff;font-weight:800;font-size:12px;padding:5px 10px;border-radius:6px}
+.logo-sep{color:#BFBFBF;font-size:16px}
+.logo-ep{font-weight:700;font-size:14px;color:#2F2B2B}
+.logo-ep span{color:#585FFF}
+.badge-live{background:#00C17C;color:#fff;font-size:9px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:.5px}
+.topbar-right{display:flex;align-items:center;gap:8px}
+
+/* ── PAGE NAV ── */
+.page-nav{display:flex;border:1.5px solid #E0E0E8;border-radius:8px;overflow:hidden;background:#fff}
+.page-btn{padding:5px 13px;font-size:11px;font-weight:600;cursor:pointer;color:#777;background:#fff;border:none;border-right:1px solid #E0E0E8;white-space:nowrap;transition:all .15s}
+.page-btn:last-child{border-right:none}
+.page-btn.active{background:#585FFF;color:#fff}
+.page-btn:hover:not(.active){background:#F0F0F8;color:#585FFF}
+
+/* ── TIME PILLS ── */
+.time-selector{display:flex;align-items:center;gap:6px}
+.time-selector label{font-size:11px;color:#777;font-weight:500;white-space:nowrap}
+.time-pills{display:flex;gap:3px}
+.tpill{padding:5px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;border:1.5px solid #E0E0E8;background:#fff;color:#777;transition:all .15s;white-space:nowrap}
+.tpill.active{background:#585FFF;border-color:#585FFF;color:#fff}
+.tpill:hover:not(.active){border-color:#585FFF;color:#585FFF}
+.compare-toggle{display:flex;align-items:center;gap:5px;padding:5px 10px;border-radius:20px;border:1.5px solid #E0E0E8;background:#fff;cursor:pointer;font-size:11px;color:#555;font-weight:600;white-space:nowrap;transition:all .15s}
+.compare-toggle.on{border-color:#FEA528;color:#FEA528;background:#FFF8EE}
+.compare-dot{width:7px;height:7px;border-radius:50%;background:#FEA528;flex-shrink:0}
+
+/* ── AI BUTTON ── */
+.ai-btn{display:flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;background:#585FFF;color:#fff;font-size:11px;font-weight:700;cursor:pointer;border:none;white-space:nowrap}
+.ai-btn:hover{background:#4a52e8}
+
+/* ── PAGES ── */
+.main{padding:20px 24px;max-width:1400px;margin:0 auto}
+.page{display:none}.page.active{display:block}
+
+/* ── KPI STRIP ── */
+.kpi-strip{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-bottom:16px}
+.kpi-card{background:#fff;border-radius:10px;padding:14px 16px;border:1px solid #EBEBEF;position:relative;overflow:hidden}
+.kpi-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.kpi-card.c1::before{background:#585FFF}.kpi-card.c2::before{background:#2CC6D0}
+.kpi-card.c3::before{background:#FEA528}.kpi-card.c4::before{background:#00C17C}
+.kpi-card.c5::before{background:#9B9FFF}.kpi-card.c6::before{background:#FF9C86}
+.kpi-label{font-size:10px;color:#777;font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kpi-value{font-size:22px;font-weight:800;color:#2F2B2B;line-height:1;margin-bottom:4px}
+.kpi-delta{font-size:10px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.delta-up{color:#00C17C}.delta-down{color:#FF4D4D}.delta-neutral{color:#777}
+.kpi-sub{font-size:10px;color:#999;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* ── SECTIONS ── */
+.section{margin-bottom:20px}
+.section-header{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.section-tag{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;padding:3px 10px;border-radius:20px;color:#fff;white-space:nowrap}
+.tag-makro{background:#9B9FFF}.tag-eplehuset{background:#585FFF}.tag-media{background:#FEA528}
+.tag-platform{background:#2CC6D0}.tag-kategori{background:#00C17C}.tag-signal{background:#585FFF}
+.tag-modell{background:#00C17C}.tag-scenario{background:#FEA528}.tag-ai{background:#2F2B2B}
+.section-title{font-size:13px;font-weight:700;color:#2F2B2B}
+.section-sub{font-size:11px;color:#999;margin-left:auto}
+
+/* ── GRIDS ── */
+.grid-4{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.grid-2-1{display:grid;grid-template-columns:2fr 1fr;gap:12px}
+.grid-1-2{display:grid;grid-template-columns:1fr 2fr;gap:12px}
+
+/* ── PANEL ── */
+.panel{background:#fff;border-radius:10px;border:1px solid #EBEBEF;padding:16px}
+.panel-title{font-size:12px;font-weight:700;color:#2F2B2B;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.panel-title .dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+
+/* ── SPARKLINES ── */
+.sparkline-row{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.sparkline-label{font-size:11px;color:#555;width:88px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sparkline-bar-wrap{flex:1;height:6px;background:#F0F0F4;border-radius:3px;overflow:hidden;min-width:40px}
+.sparkline-bar{height:100%;border-radius:3px}
+.sparkline-val{font-size:11px;font-weight:700;color:#2F2B2B;width:38px;text-align:right;flex-shrink:0}
+.sparkline-delta{font-size:10px;width:34px;text-align:right;flex-shrink:0}
+
+/* ── MINI TABLE ── */
+.mini-table{width:100%;border-collapse:collapse}
+.mini-table th{font-size:10px;font-weight:700;color:#777;text-transform:uppercase;letter-spacing:.4px;padding:4px 6px;text-align:left;border-bottom:1px solid #EBEBEF;white-space:nowrap}
+.mini-table td{font-size:11px;color:#555;padding:6px;border-bottom:1px solid #F4F4F6;white-space:nowrap}
+.mini-table tr:last-child td{border-bottom:none}
+.mini-table td.val{font-weight:700;color:#2F2B2B}
+.mini-table td.good{color:#00C17C;font-weight:700}
+.mini-table td.warn{color:#FEA528;font-weight:700}
+.mini-table td.bad{color:#FF4D4D;font-weight:700}
+
+/* ── PILLS ── */
+.status-pill{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10px;font-weight:700}
+.pill-green{background:#E6FAF3;color:#00C17C}.pill-orange{background:#FFF3E0;color:#FEA528}
+.pill-blue{background:#EEF0FF;color:#585FFF}.pill-red{background:#FFF0F0;color:#FF4D4D}
+
+/* ── MACRO CARDS ── */
+.macro-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.macro-item{background:#F7F7F9;border-radius:8px;padding:10px 12px}
+.macro-item-label{font-size:10px;color:#777;font-weight:600;margin-bottom:4px}
+.macro-item-val{font-size:17px;font-weight:800;color:#2F2B2B}
+.macro-item-sub{font-size:10px;margin-top:2px}
+
+/* ── DONUT ── */
+.donut-row{display:flex;gap:12px;align-items:center}
+.donut-legend{display:flex;flex-direction:column;gap:5px;flex:1;min-width:0}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:11px;color:#555}
+.legend-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.legend-label{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.legend-val{font-weight:700;color:#2F2B2B;flex-shrink:0}
+
+/* ── COMPARE BARS ── */
+.compare-bar-wrap{margin-bottom:7px}
+.compare-bar-label{display:flex;justify-content:space-between;font-size:10px;color:#777;margin-bottom:3px}
+.cbar{height:7px;border-radius:4px;margin-bottom:2px}
+
+/* ── BURST TABLE ── */
+.burst-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.burst-tbl{border-collapse:collapse;min-width:520px;width:100%}
+.burst-tbl th,.burst-tbl td{padding:2px 3px}
+.burst-ch-name{font-size:10px;font-weight:700;white-space:nowrap;padding-right:8px!important}
+.burst-cell-div{width:100%;height:20px;border-radius:3px}
+
+/* ── CAT HERO ── */
+.cat-hero{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px}
+.cat-hero-card{border-radius:12px;padding:18px;color:#fff;position:relative;overflow:hidden}
+.cat-hero-card::after{content:'';position:absolute;right:-16px;top:-16px;width:80px;height:80px;border-radius:50%;background:rgba(255,255,255,.08)}
+.cat-icon{font-size:22px;margin-bottom:8px}
+.cat-name{font-size:11px;font-weight:700;opacity:.85;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.cat-units{font-size:28px;font-weight:800;line-height:1;margin-bottom:2px}
+.cat-sub{font-size:10px;opacity:.8}
+.cat-delta{font-size:11px;font-weight:700;margin-top:6px}
+
+/* ── SOURCE TABLE ── */
+.source-table{width:100%;border-collapse:collapse}
+.source-table th{font-size:10px;font-weight:700;color:#777;text-transform:uppercase;letter-spacing:.5px;padding:6px 10px;text-align:left;border-bottom:2px solid #EBEBEF;white-space:nowrap}
+.source-table td{font-size:11px;color:#555;padding:8px 10px;border-bottom:1px solid #F4F4F6;vertical-align:middle}
+.source-table tr:last-child td{border-bottom:none}
+.source-table tr:hover td{background:#FAFAFA}
+.source-table td.bold{font-weight:700;color:#2F2B2B}
+.source-table td.good{color:#00C17C;font-weight:700}
+.source-table td.warn{color:#FEA528;font-weight:700}
+.channel-badge{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:700}
+.stacked-bar{display:flex;height:8px;border-radius:4px;overflow:hidden;width:100%}
+.mix-row{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.mix-label{font-size:11px;color:#555;width:130px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mix-bar-wrap{flex:1;height:7px;background:#F0F0F4;border-radius:4px;overflow:hidden}
+.mix-bar{height:100%;border-radius:4px}
+.mix-val{font-size:11px;font-weight:700;color:#2F2B2B;width:32px;text-align:right;flex-shrink:0}
+.mix-pct{font-size:10px;color:#999;width:30px;text-align:right;flex-shrink:0}
+
+/* ── PAGE 3: STYRINGSMODELL ── */
+.data-layer-card{background:#fff;border-radius:10px;border:1px solid #EBEBEF;padding:16px 20px;margin-bottom:10px;display:flex;align-items:flex-start;gap:16px;border-left:4px solid #EBEBEF}
+.data-layer-card.leading{border-left-color:#585FFF}
+.data-layer-card.makro{border-left-color:#00C17C}
+.data-layer-card.kobling{border-left-color:#2CC6D0}
+.data-layer-card.operativt{border-left-color:#FEA528}
+.layer-tag{font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;margin-bottom:4px}
+.layer-title{font-size:16px;font-weight:800;color:#2F2B2B;margin-bottom:4px}
+.layer-subs{font-size:11px;color:#777}
+.layer-right{margin-left:auto;font-style:italic;font-size:12px;color:#999;text-align:right;max-width:240px;flex-shrink:0}
+
+/* ── SIGNAL CARDS ── */
+.signal-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.signal-card{background:#fff;border-radius:10px;border:1px solid #EBEBEF;padding:14px;position:relative;overflow:hidden}
+.signal-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.sig-num{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;color:#fff;margin-bottom:8px;flex-shrink:0}
+.sig-title{font-size:12px;font-weight:700;color:#2F2B2B;margin-bottom:3px}
+.sig-sub{font-size:10px;color:#777;margin-bottom:10px;line-height:1.4}
+.sig-value-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+.sig-value{font-size:20px;font-weight:800;color:#2F2B2B}
+.sig-threshold{font-size:10px;color:#999}
+.sig-action{background:#F7F7F9;border-radius:6px;padding:8px 10px;font-size:10px;color:#555;line-height:1.4;border-left:3px solid #EBEBEF}
+.sig-action.triggered{background:#FFF8EE;border-left-color:#FEA528;color:#2F2B2B}
+.sig-action.ok{background:#F0FDF7;border-left-color:#00C17C;color:#2F2B2B}
+
+/* ── PAGE 4: MEDIAMODELL ── */
+.scenario-bar-row{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.scenario-label{font-size:11px;color:#555;width:90px;flex-shrink:0;white-space:nowrap}
+.scenario-bar-wrap{flex:1;height:24px;background:#F0F0F4;border-radius:4px;overflow:hidden;position:relative}
+.scenario-bar-fill{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:8px;font-size:10px;font-weight:700;color:#fff;white-space:nowrap;transition:width .4s ease}
+.scenario-val{font-size:11px;font-weight:700;color:#2F2B2B;width:120px;text-align:right;flex-shrink:0}
+
+/* ── RESPONSE CURVES (interactive) ── */
+.curve-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.curve-card{background:#fff;border-radius:10px;border:1px solid #EBEBEF;padding:12px}
+.curve-card-title{font-size:11px;font-weight:700;color:#2F2B2B;margin-bottom:2px}
+.curve-decay{font-size:9px;color:#999;margin-bottom:8px}
+.curve-canvas-wrap{position:relative;height:100px;margin-bottom:8px}
+.curve-slider-row{display:flex;align-items:center;gap:6px}
+.curve-slider{flex:1;-webkit-appearance:none;height:4px;border-radius:2px;background:#E0E0E8;outline:none;cursor:pointer}
+.curve-slider::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:14px;border-radius:50%;background:#585FFF;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.curve-spend-val{font-size:10px;font-weight:700;color:#585FFF;width:58px;text-align:right;flex-shrink:0}
+.curve-effect-val{font-size:10px;color:#555;margin-top:3px;text-align:center}
+
+/* ── TOTAL EFFECT BOX ── */
+.effect-summary{background:linear-gradient(135deg,#585FFF,#3a42e0);border-radius:12px;padding:20px 24px;color:#fff;margin-bottom:20px;display:flex;align-items:center;gap:32px}
+.effect-summary-main{flex:1}
+.effect-label{font-size:11px;font-weight:700;opacity:.8;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.effect-value{font-size:36px;font-weight:800;line-height:1}
+.effect-sub{font-size:12px;opacity:.75;margin-top:4px}
+.effect-vs{font-size:13px;font-weight:600;opacity:.85}
+.effect-delta{font-size:22px;font-weight:800}
+
+/* ── AI PANEL ── */
+.ai-overlay{display:none;position:fixed;bottom:80px;right:24px;width:380px;max-height:520px;background:#fff;border-radius:16px;border:1px solid #E0E0E8;box-shadow:0 8px 32px rgba(0,0,0,.15);z-index:300;flex-direction:column;overflow:hidden}
+.ai-overlay.open{display:flex}
+.ai-header{background:#2F2B2B;padding:14px 16px;display:flex;align-items:center;justify-content:space-between}
+.ai-header-title{color:#fff;font-weight:700;font-size:13px;display:flex;align-items:center;gap:8px}
+.ai-close{color:#aaa;cursor:pointer;font-size:18px;line-height:1}
+.ai-close:hover{color:#fff}
+.ai-messages{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:10px}
+.ai-msg{max-width:90%;font-size:12px;line-height:1.5;padding:10px 12px;border-radius:10px}
+.ai-msg.user{background:#585FFF;color:#fff;align-self:flex-end;border-radius:10px 10px 2px 10px}
+.ai-msg.ai{background:#F4F4F6;color:#2F2B2B;align-self:flex-start;border-radius:10px 10px 10px 2px}
+.ai-msg.ai strong{color:#585FFF}
+.ai-typing{display:flex;gap:4px;align-items:center;padding:10px 12px;background:#F4F4F6;border-radius:10px 10px 10px 2px;width:fit-content}
+.ai-typing span{width:6px;height:6px;border-radius:50%;background:#999;animation:blink 1.2s infinite}
+.ai-typing span:nth-child(2){animation-delay:.2s}
+.ai-typing span:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.ai-input-row{border-top:1px solid #EBEBEF;padding:10px 12px;display:flex;gap:8px;align-items:center}
+.ai-input{flex:1;border:1.5px solid #E0E0E8;border-radius:8px;padding:8px 10px;font-size:12px;outline:none;font-family:inherit}
+.ai-input:focus{border-color:#585FFF}
+.ai-send{background:#585FFF;color:#fff;border:none;border-radius:8px;padding:8px 12px;font-size:12px;font-weight:700;cursor:pointer}
+.ai-send:hover{background:#4a52e8}
+.ai-quick-btns{padding:8px 12px;display:flex;flex-wrap:wrap;gap:6px;border-bottom:1px solid #EBEBEF}
+.ai-quick-btn{padding:4px 10px;border-radius:20px;border:1.5px solid #E0E0E8;background:#fff;font-size:10px;font-weight:600;cursor:pointer;color:#585FFF;white-space:nowrap}
+.ai-quick-btn:hover{background:#EEF0FF}
+
+/* ── AI FAB ── */
+.ai-fab{position:fixed;bottom:24px;right:24px;width:52px;height:52px;border-radius:50%;background:#585FFF;color:#fff;border:none;cursor:pointer;box-shadow:0 4px 16px rgba(88,95,255,.4);display:flex;align-items:center;justify-content:center;font-size:22px;z-index:300;transition:transform .15s}
+.ai-fab:hover{transform:scale(1.08)}
+.ai-fab-badge{position:absolute;top:-2px;right:-2px;width:16px;height:16px;border-radius:50%;background:#FEA528;color:#fff;font-size:8px;font-weight:700;display:flex;align-items:center;justify-content:center}
+
+/* ── FOOTER ── */
+.dash-footer{border-top:1px dashed #BFBFBF;padding:10px 24px;display:flex;align-items:center;justify-content:center;gap:16px;font-size:10px;color:#999;background:#fff;margin-top:8px;flex-wrap:wrap}
+.footer-brand{font-weight:700;color:#585FFF;font-size:11px}
+.footer-sep{color:#ddd}
+
+/* ── WEEKLY SUMMARY ── */
+.summary-card{background:linear-gradient(135deg,#2F2B2B,#3d3939);border-radius:12px;padding:20px 24px;color:#fff;margin-bottom:16px}
+.summary-week{font-size:10px;font-weight:700;opacity:.6;text-transform:uppercase;letter-spacing:.8px;margin-bottom:6px}
+.summary-title{font-size:18px;font-weight:800;margin-bottom:12px}
+.summary-items{display:flex;flex-direction:column;gap:6px}
+.summary-item{display:flex;align-items:flex-start;gap:8px;font-size:12px;opacity:.9;line-height:1.4}
+.summary-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0;margin-top:4px}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo-mood">mood</div>
+    <div class="logo-sep">×</div>
+    <div class="logo-ep">Eplehuset <span>Styringsverktøy</span></div>
+    <div class="badge-live">● LIVE</div>
+  </div>
+  <div class="topbar-right">
+    <div class="page-nav">
+      <div class="page-btn active" onclick="showPage(0,this)">Oversikt</div>
+      <div class="page-btn" onclick="showPage(1,this)">Kategori</div>
+      <div class="page-btn" onclick="showPage(2,this)">Styringsmodell</div>
+      <div class="page-btn" onclick="showPage(3,this)">Mediamodell</div>
+    </div>
+    <div class="time-selector">
+      <label>Periode:</label>
+      <div class="time-pills">
+        <div class="tpill" onclick="setPeriod(this,'4u')">4u</div>
+        <div class="tpill active" onclick="setPeriod(this,'q')">Q2</div>
+        <div class="tpill" onclick="setPeriod(this,'hy')">H1</div>
+        <div class="tpill" onclick="setPeriod(this,'12m')">12m</div>
+      </div>
+    </div>
+    <div class="compare-toggle" id="compareBtn" onclick="toggleCompare()">
+      <div class="compare-dot"></div><span>vs. forrige</span>
+    </div>
+  </div>
+</div>
+
+<div class="main">
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE 0: OVERSIKT
+═══════════════════════════════════════════════════ -->
+<div class="page active" id="page0">
+  <div class="kpi-strip">
+    <div class="kpi-card c1"><div class="kpi-label">Butikktrafikk</div><div class="kpi-value" id="kpi1">47.2k</div><div class="kpi-delta delta-up" id="kpi1d">▲ +12% vs forrige</div><div class="kpi-sub">besøk fysiske butikker</div></div>
+    <div class="kpi-card c2"><div class="kpi-label">Webshop konv.</div><div class="kpi-value" id="kpi2">3,8%</div><div class="kpi-delta delta-up" id="kpi2d">▲ +0,4 pp</div><div class="kpi-sub">siste periode</div></div>
+    <div class="kpi-card c3"><div class="kpi-label">Media ROAS</div><div class="kpi-value" id="kpi3">4,2x</div><div class="kpi-delta delta-up" id="kpi3d">▲ +0,6x</div><div class="kpi-sub">blended alle kanaler</div></div>
+    <div class="kpi-card c4"><div class="kpi-label">Budsjettforbruk</div><div class="kpi-value" id="kpi4">68%</div><div class="kpi-delta delta-neutral" id="kpi4d">2,1M av 3,1M NOK</div><div class="kpi-sub">planlagt periode</div></div>
+    <div class="kpi-card c5"><div class="kpi-label">B2B Leads</div><div class="kpi-value" id="kpi5">38</div><div class="kpi-delta delta-up" id="kpi5d">▲ +14 vs Q1</div><div class="kpi-sub">kvalifiserte MQL</div></div>
+    <div class="kpi-card c6"><div class="kpi-label">Sesongindeks</div><div class="kpi-value" id="kpi6">112</div><div class="kpi-delta delta-up" id="kpi6d">▲ over snitt</div><div class="kpi-sub">baseline = 100</div></div>
+  </div>
+
+  <div class="section">
+    <div class="grid-2">
+      <div>
+        <div class="section-header"><div class="section-tag tag-makro">Makro</div><div class="section-title">Markedsindikatorer</div><div class="section-sub">SSB / Norges Bank / Google</div></div>
+        <div class="panel">
+          <div class="macro-grid">
+            <div class="macro-item"><div class="macro-item-label">Forbrukerindeks (KPI)</div><div class="macro-item-val" style="color:#585FFF">4,1%</div><div class="macro-item-sub delta-down">▼ −0,3 pp fra april</div></div>
+            <div class="macro-item"><div class="macro-item-label">E-handel vekst Norge</div><div class="macro-item-val" style="color:#00C17C">+8,2%</div><div class="macro-item-sub delta-up">▲ YoY</div></div>
+            <div class="macro-item"><div class="macro-item-label">Apple-søkevolum (NO)</div><div class="macro-item-val" style="color:#585FFF">118</div><div class="macro-item-sub">indeks, baseline = 100</div></div>
+            <div class="macro-item"><div class="macro-item-label">Konkurrentaktivitet</div><div class="macro-item-val" style="color:#FEA528;font-size:14px;padding-top:3px">Middels</div><div class="macro-item-sub">Elkjøp + Komplett aktive</div></div>
+          </div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid #F0F0F4;">
+            <div style="font-size:11px;font-weight:700;color:#2F2B2B;margin-bottom:8px;">iPhone-søksesong — månedlig indeks</div>
+            <div style="display:flex;align-items:flex-end;gap:3px;height:46px;">
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%"><div style="width:100%;background:#C5C7FF;border-radius:3px 3px 0 0;height:55%"></div><div style="font-size:8px;color:#999;line-height:1">Jan</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%"><div style="width:100%;background:#C5C7FF;border-radius:3px 3px 0 0;height:44%"></div><div style="font-size:8px;color:#999;line-height:1">Feb</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%"><div style="width:100%;background:#C5C7FF;border-radius:3px 3px 0 0;height:40%"></div><div style="font-size:8px;color:#999;line-height:1">Mar</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%"><div style="width:100%;background:#9B9FFF;border-radius:3px 3px 0 0;height:58%"></div><div style="font-size:8px;color:#999;line-height:1">Apr</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%"><div style="width:100%;background:#585FFF;border-radius:3px 3px 0 0;height:75%"></div><div style="font-size:8px;color:#999;line-height:1">Mai</div></div>
+              <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;height:100%"><div style="width:100%;background:#585FFF;border-radius:3px 3px 0 0;height:88%;box-shadow:0 0 5px rgba(88,95,255,.35)"></div><div style="font-size:8px;color:#585FFF;font-weight:700;line-height:1">Jun◄</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <div class="section-header"><div class="section-tag tag-eplehuset">Eplehuset</div><div class="section-title">Trafikk og salg</div><div class="section-sub">GA4 / POS-data</div></div>
+        <div class="panel">
+          <div class="sparkline-row"><div class="sparkline-label">Oslo sentrum</div><div class="sparkline-bar-wrap"><div class="sparkline-bar" style="width:88%;background:#585FFF"></div></div><div class="sparkline-val">14.2k</div><div class="sparkline-delta delta-up">▲12%</div></div>
+          <div class="sparkline-row"><div class="sparkline-label">Bergen</div><div class="sparkline-bar-wrap"><div class="sparkline-bar" style="width:72%;background:#585FFF"></div></div><div class="sparkline-val">11.6k</div><div class="sparkline-delta delta-up">▲8%</div></div>
+          <div class="sparkline-row"><div class="sparkline-label">Stavanger</div><div class="sparkline-bar-wrap"><div class="sparkline-bar" style="width:55%;background:#9B9FFF"></div></div><div class="sparkline-val">8.9k</div><div class="sparkline-delta delta-neutral">—</div></div>
+          <div class="sparkline-row"><div class="sparkline-label">Trondheim</div><div class="sparkline-bar-wrap"><div class="sparkline-bar" style="width:48%;background:#9B9FFF"></div></div><div class="sparkline-val">7.7k</div><div class="sparkline-delta delta-down">▼3%</div></div>
+          <div class="sparkline-row"><div class="sparkline-label">Andre</div><div class="sparkline-bar-wrap"><div class="sparkline-bar" style="width:30%;background:#C5C7FF"></div></div><div class="sparkline-val">4.8k</div><div class="sparkline-delta delta-up">▲5%</div></div>
+          <div style="margin-top:12px;padding-top:10px;border-top:1px solid #F0F0F4;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;">
+            <div><div style="font-size:10px;color:#777;font-weight:600;margin-bottom:2px;">Snitt kurv</div><div style="font-size:17px;font-weight:800;color:#2F2B2B;">9.840 <span style="font-size:10px;color:#777">NOK</span></div></div>
+            <div><div style="font-size:10px;color:#777;font-weight:600;margin-bottom:2px;">Gjentakskjøp</div><div style="font-size:17px;font-weight:800;color:#2F2B2B;">31% <span style="font-size:10px;color:#00C17C">▲</span></div></div>
+            <div><div style="font-size:10px;color:#777;font-weight:600;margin-bottom:2px;">Trade-in andel</div><div style="font-size:17px;font-weight:800;color:#2F2B2B;">24%</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><div class="section-tag tag-media">Media</div><div class="section-title">Mediatrykk og burstperioder</div><div class="section-sub">Moodgruppen plandata</div></div>
+    <div class="grid-2-1">
+      <div class="panel">
+        <div class="panel-title"><div class="dot" style="background:#FEA528"></div>Kampanjeintensitet per kanal — Q2 2025</div>
+        <div style="margin-bottom:10px;display:flex;gap:12px;flex-wrap:wrap;">
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#999"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#F0F0F4;border:1px solid #ddd"></span>Inaktiv</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#999"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#C5C7FF"></span>Lavt</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#777"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#9B9FFF"></span>Middels</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#585FFF;font-weight:700"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#585FFF"></span>Burst</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#FEA528;font-weight:700"><span style="display:inline-block;width:10px;height:10px;border-radius:2px;background:#FEA528"></span>Aktiv nå</span>
+        </div>
+        <div class="burst-table-wrap">
+          <table class="burst-tbl"><thead><tr>
+            <th style="font-size:9px;color:#777;text-align:left;width:100px;padding-bottom:4px;">Kanal</th>
+            <th style="font-size:8px;color:#999;text-align:center;">V14</th><th style="font-size:8px;color:#999;text-align:center;">V15</th>
+            <th style="font-size:8px;color:#999;text-align:center;">V16</th><th style="font-size:8px;color:#999;text-align:center;">V17</th>
+            <th style="font-size:8px;color:#999;text-align:center;">V18</th><th style="font-size:8px;color:#999;text-align:center;">V19</th>
+            <th style="font-size:8px;color:#999;text-align:center;">V20</th><th style="font-size:8px;color:#999;text-align:center;">V21</th>
+            <th style="font-size:8px;color:#999;text-align:center;">V22</th><th style="font-size:8px;color:#999;text-align:center;">V23</th>
+            <th style="font-size:8px;color:#FEA528;text-align:center;font-weight:700;">V24●</th>
+            <th style="font-size:8px;color:#999;text-align:center;">V25</th><th style="font-size:8px;color:#999;text-align:center;">V26</th>
+          </tr></thead><tbody id="burstBody"></tbody></table>
+        </div>
+        <div style="margin-top:12px;display:grid;grid-template-columns:repeat(3,auto);gap:16px;padding-top:10px;border-top:1px solid #F4F4F6;">
+          <div><div style="font-size:10px;color:#777;margin-bottom:2px">Totalt forbrukt</div><div style="font-size:15px;font-weight:800;color:#2F2B2B">2,1M <span style="font-size:10px;font-weight:400;color:#777">NOK</span></div></div>
+          <div><div style="font-size:10px;color:#777;margin-bottom:2px">Gjenstår</div><div style="font-size:15px;font-weight:800;color:#585FFF">1,0M <span style="font-size:10px;font-weight:400;color:#777">NOK</span></div></div>
+          <div><div style="font-size:10px;color:#777;margin-bottom:2px">Burst-uker igjen</div><div style="font-size:15px;font-weight:800;color:#FEA528">3</div></div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><div class="dot" style="background:#FEA528"></div>Budsjettfordeling</div>
+        <div class="donut-row">
+          <svg width="86" height="86" viewBox="0 0 86 86" style="flex-shrink:0">
+            <circle cx="43" cy="43" r="33" fill="none" stroke="#F0F0F4" stroke-width="12"/>
+            <circle cx="43" cy="43" r="33" fill="none" stroke="#585FFF" stroke-width="12" stroke-dasharray="83 124" stroke-dashoffset="0" transform="rotate(-90 43 43)"/>
+            <circle cx="43" cy="43" r="33" fill="none" stroke="#2CC6D0" stroke-width="12" stroke-dasharray="41 166" stroke-dashoffset="-83" transform="rotate(-90 43 43)"/>
+            <circle cx="43" cy="43" r="33" fill="none" stroke="#FEA528" stroke-width="12" stroke-dasharray="25 182" stroke-dashoffset="-124" transform="rotate(-90 43 43)"/>
+            <circle cx="43" cy="43" r="33" fill="none" stroke="#00C17C" stroke-width="12" stroke-dasharray="21 186" stroke-dashoffset="-149" transform="rotate(-90 43 43)"/>
+            <circle cx="43" cy="43" r="33" fill="none" stroke="#9B9FFF" stroke-width="12" stroke-dasharray="37 170" stroke-dashoffset="-170" transform="rotate(-90 43 43)"/>
+            <text x="43" y="47" text-anchor="middle" font-size="10" font-weight="800" fill="#2F2B2B">3,1M</text>
+          </svg>
+          <div class="donut-legend">
+            <div class="legend-item"><div class="legend-dot" style="background:#585FFF"></div><span class="legend-label">Google Ads</span><span class="legend-val">40%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#2CC6D0"></div><span class="legend-label">Meta</span><span class="legend-val">20%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#FEA528"></div><span class="legend-label">Programmatisk</span><span class="legend-val">12%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#00C17C"></div><span class="legend-label">LinkedIn</span><span class="legend-val">10%</span></div>
+            <div class="legend-item"><div class="legend-dot" style="background:#9B9FFF"></div><span class="legend-label">Øvrig</span><span class="legend-val">18%</span></div>
+          </div>
+        </div>
+        <div style="margin-top:14px;padding-top:10px;border-top:1px solid #F0F0F4;">
+          <div style="font-size:11px;font-weight:700;color:#2F2B2B;margin-bottom:8px;">Forbruk vs. plan</div>
+          <div class="compare-bar-wrap"><div class="compare-bar-label"><span>Totalt</span><span style="color:#585FFF;font-weight:700">68%</span></div><div><div class="cbar" style="width:68%;background:#585FFF"></div><div class="cbar" style="width:62%;background:#9B9FFF;opacity:.45"></div></div></div>
+          <div class="compare-bar-wrap"><div class="compare-bar-label"><span>Google Ads</span><span style="color:#585FFF;font-weight:700">71%</span></div><div><div class="cbar" style="width:71%;background:#585FFF"></div><div class="cbar" style="width:65%;background:#9B9FFF;opacity:.45"></div></div></div>
+          <div class="compare-bar-wrap"><div class="compare-bar-label"><span>Meta</span><span style="color:#2CC6D0;font-weight:700">65%</span></div><div><div class="cbar" style="width:65%;background:#2CC6D0"></div><div class="cbar" style="width:58%;background:#2CC6D0;opacity:.35"></div></div></div>
+          <div style="font-size:9px;color:#aaa;margin-top:5px;display:flex;gap:12px;"><span style="color:#555;font-weight:600">— Denne perioden</span><span style="color:#aaa;font-weight:600">— Forrige periode</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="section">
+    <div class="section-header"><div class="section-tag tag-platform">Platform</div><div class="section-title">Kanalprestasjoner</div><div class="section-sub">Google / Meta / LinkedIn / Programmatisk</div></div>
+    <div class="grid-4">
+      <div class="panel"><div class="panel-title"><div class="dot" style="background:#585FFF"></div>Google Ads</div><table class="mini-table"><tr><th>Metrikk</th><th>Verdi</th><th>Trend</th></tr><tr><td>Forbruk</td><td class="val">824k NOK</td><td class="good">plan</td></tr><tr><td>ROAS</td><td class="val">5,1x</td><td class="good">▲+0,8</td></tr><tr><td>CPC</td><td class="val">4,20 NOK</td><td class="good">▼−0,40</td></tr><tr><td>Konv.rate</td><td class="val">4,2%</td><td class="good">▲+0,5pp</td></tr><tr><td>Impr.share</td><td class="val">61%</td><td class="warn">stabil</td></tr></table><div style="margin-top:10px"><span class="status-pill pill-green">✓ Ingen konkurrentkw.</span></div></div>
+      <div class="panel"><div class="panel-title"><div class="dot" style="background:#2CC6D0"></div>Meta (FB/IG)</div><table class="mini-table"><tr><th>Metrikk</th><th>Verdi</th><th>Trend</th></tr><tr><td>Forbruk</td><td class="val">412k NOK</td><td class="good">plan</td></tr><tr><td>ROAS</td><td class="val">3,8x</td><td class="good">▲+0,3</td></tr><tr><td>CPM</td><td class="val">68 NOK</td><td class="warn">▲+12%</td></tr><tr><td>CTR</td><td class="val">1,8%</td><td class="good">▲+0,2pp</td></tr><tr><td>Frekvens</td><td class="val">2,4</td><td class="good">u/ 3-grensen</td></tr></table><div style="margin-top:10px"><span class="status-pill pill-orange">⚠ CPM stiger</span></div></div>
+      <div class="panel"><div class="panel-title"><div class="dot" style="background:#00C17C"></div>LinkedIn (B2B)</div><table class="mini-table"><tr><th>Metrikk</th><th>Verdi</th><th>Trend</th></tr><tr><td>Forbruk</td><td class="val">206k NOK</td><td class="good">plan</td></tr><tr><td>Leads (MQL)</td><td class="val">38</td><td class="good">▲+14</td></tr><tr><td>CPL</td><td class="val">5.420 NOK</td><td class="warn">▲+8%</td></tr><tr><td>CTR</td><td class="val">0,9%</td><td class="good">▲+0,1pp</td></tr><tr><td>Bransjer nådd</td><td class="val">4 av 4</td><td class="good">✓ target</td></tr></table><div style="margin-top:10px"><span class="status-pill pill-green">✓ Alle målbransjer</span></div></div>
+      <div class="panel"><div class="panel-title"><div class="dot" style="background:#FEA528"></div>Programmatisk / DOOH</div><table class="mini-table"><tr><th>Metrikk</th><th>Verdi</th><th>Trend</th></tr><tr><td>Forbruk</td><td class="val">247k NOK</td><td class="good">plan</td></tr><tr><td>Impr. levert</td><td class="val">4,2M</td><td class="good">▲+18%</td></tr><tr><td>CPM</td><td class="val">42 NOK</td><td class="good">▼−5%</td></tr><tr><td>Geo-treff</td><td class="val">Oslo/BER</td><td class="good">✓ aktiv</td></tr><tr><td>OOH plassl.</td><td class="val">Godkjent</td><td class="good">✓</td></tr></table><div style="margin-top:10px"><span class="status-pill pill-blue">DOOH: 3 lokasjoner</span></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE 1: KATEGORI
+═══════════════════════════════════════════════════ -->
+<div class="page" id="page1">
+  <div class="section">
+    <div class="section-header"><div class="section-tag tag-kategori">Kategori</div><div class="section-title">Salgsvolum per produktkategori</div><div class="section-sub">Q2 2025 — enheter solgt</div></div>
+    <div class="cat-hero">
+      <div class="cat-hero-card" style="background:linear-gradient(135deg,#585FFF,#3a42e0)"><div class="cat-icon">📱</div><div class="cat-name">iPhone</div><div class="cat-units">1.842</div><div class="cat-sub">enheter solgt</div><div class="cat-delta">▲ +18% vs Q1</div></div>
+      <div class="cat-hero-card" style="background:linear-gradient(135deg,#2CC6D0,#1fa8b0)"><div class="cat-icon">💻</div><div class="cat-name">Mac</div><div class="cat-units">634</div><div class="cat-sub">enheter solgt</div><div class="cat-delta">▲ +9% vs Q1</div></div>
+      <div class="cat-hero-card" style="background:linear-gradient(135deg,#9B9FFF,#7278e0)"><div class="cat-icon">📟</div><div class="cat-name">iPad</div><div class="cat-units">481</div><div class="cat-sub">enheter solgt</div><div class="cat-delta">▼ −4% vs Q1</div></div>
+      <div class="cat-hero-card" style="background:linear-gradient(135deg,#FEA528,#e08a10)"><div class="cat-icon">⌚</div><div class="cat-name">Apple Watch</div><div class="cat-units">312</div><div class="cat-sub">enheter solgt</div><div class="cat-delta">▲ +22% vs Q1</div></div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-header"><div class="section-tag tag-platform">Kilde</div><div class="section-title">Salg per kategori — fordelt på kanalorigin</div><div class="section-sub">Siste-klikk attribusjon / Q2 2025</div></div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title"><div class="dot" style="background:#585FFF"></div>Kanalbidrag per kategori — enheter</div>
+        <table class="source-table">
+          <thead><tr><th>Kanal</th><th style="text-align:center">📱 iPhone</th><th style="text-align:center">💻 Mac</th><th style="text-align:center">📟 iPad</th><th style="text-align:center">⌚ Watch</th><th style="text-align:center">Totalt</th></tr></thead>
+          <tbody>
+            <tr><td><span class="channel-badge" style="background:#EEF0FF;color:#585FFF">Google Search</span></td><td class="bold" style="text-align:center">712</td><td style="text-align:center;color:#555">241</td><td style="text-align:center;color:#555">148</td><td style="text-align:center;color:#555">98</td><td class="bold" style="text-align:center">1.199</td></tr>
+            <tr><td><span class="channel-badge" style="background:#E8FAFB;color:#2CC6D0">Meta</span></td><td class="bold" style="text-align:center">538</td><td style="text-align:center;color:#555">142</td><td style="text-align:center;color:#555">182</td><td style="text-align:center;color:#555">104</td><td class="bold" style="text-align:center">966</td></tr>
+            <tr><td><span class="channel-badge" style="background:#F0FDF7;color:#00C17C">LinkedIn</span></td><td class="bold" style="text-align:center">84</td><td style="text-align:center;color:#555">188</td><td style="text-align:center;color:#555">96</td><td style="text-align:center;color:#555">52</td><td class="bold" style="text-align:center">420</td></tr>
+            <tr><td><span class="channel-badge" style="background:#FFF8EE;color:#FEA528">Progr./DOOH</span></td><td class="bold" style="text-align:center">320</td><td style="text-align:center;color:#555">48</td><td style="text-align:center;color:#555">40</td><td style="text-align:center;color:#555">38</td><td class="bold" style="text-align:center">446</td></tr>
+            <tr><td><span class="channel-badge" style="background:#F3F4FF;color:#9B9FFF">Organisk/direkte</span></td><td class="bold" style="text-align:center">188</td><td style="text-align:center;color:#555">15</td><td style="text-align:center;color:#555">15</td><td style="text-align:center;color:#555">20</td><td class="bold" style="text-align:center">238</td></tr>
+            <tr style="background:#F7F7F9"><td class="bold">Totalt</td><td class="bold" style="text-align:center;color:#585FFF">1.842</td><td class="bold" style="text-align:center;color:#2CC6D0">634</td><td class="bold" style="text-align:center;color:#9B9FFF">481</td><td class="bold" style="text-align:center;color:#FEA528">312</td><td class="bold" style="text-align:center">3.269</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><div class="dot" style="background:#2CC6D0"></div>Kanalfordeling per kategori — visuell</div>
+        <div style="margin-bottom:10px"><div style="font-size:10px;font-weight:700;color:#555;margin-bottom:4px">📱 iPhone</div><div class="stacked-bar"><div style="width:38.7%;background:#585FFF;height:100%"></div><div style="width:29.2%;background:#2CC6D0;height:100%"></div><div style="width:17.4%;background:#FEA528;height:100%"></div><div style="width:4.6%;background:#00C17C;height:100%"></div><div style="width:10.1%;background:#9B9FFF;height:100%"></div></div></div>
+        <div style="margin-bottom:10px"><div style="font-size:10px;font-weight:700;color:#555;margin-bottom:4px">💻 Mac</div><div class="stacked-bar"><div style="width:38%;background:#585FFF;height:100%"></div><div style="width:22.4%;background:#2CC6D0;height:100%"></div><div style="width:7.6%;background:#FEA528;height:100%"></div><div style="width:29.6%;background:#00C17C;height:100%"></div><div style="width:2.4%;background:#9B9FFF;height:100%"></div></div></div>
+        <div style="margin-bottom:10px"><div style="font-size:10px;font-weight:700;color:#555;margin-bottom:4px">📟 iPad</div><div class="stacked-bar"><div style="width:30.8%;background:#585FFF;height:100%"></div><div style="width:37.8%;background:#2CC6D0;height:100%"></div><div style="width:8.3%;background:#FEA528;height:100%"></div><div style="width:20%;background:#00C17C;height:100%"></div><div style="width:3.1%;background:#9B9FFF;height:100%"></div></div></div>
+        <div style="margin-bottom:12px"><div style="font-size:10px;font-weight:700;color:#555;margin-bottom:4px">⌚ Apple Watch</div><div class="stacked-bar"><div style="width:31.4%;background:#585FFF;height:100%"></div><div style="width:33.3%;background:#2CC6D0;height:100%"></div><div style="width:12.2%;background:#FEA528;height:100%"></div><div style="width:16.7%;background:#00C17C;height:100%"></div><div style="width:6.4%;background:#9B9FFF;height:100%"></div></div></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;padding-top:8px;border-top:1px solid #F0F0F4">
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#555"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#585FFF"></span>Google</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#555"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#2CC6D0"></span>Meta</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#555"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#FEA528"></span>Progr.</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#555"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#00C17C"></span>LinkedIn</span>
+          <span style="display:flex;align-items:center;gap:4px;font-size:10px;color:#555"><span style="display:inline-block;width:8px;height:8px;border-radius:2px;background:#9B9FFF"></span>Organisk</span>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="section">
+    <div class="section-header"><div class="section-tag tag-eplehuset">Innsikt</div><div class="section-title">Kanaleffektivitet — kostnad per solgt enhet</div><div class="section-sub">Beregnet: kanalforbruk / kanalattribuerte enheter</div></div>
+    <div class="panel">
+      <table class="source-table">
+        <thead><tr><th>Kanal</th><th style="text-align:right">Forbruk (NOK)</th><th style="text-align:right">Enheter</th><th style="text-align:right">Kost/enhet</th><th style="text-align:right">Sterkest i</th><th style="text-align:right">ROAS</th><th>Status</th></tr></thead>
+        <tbody>
+          <tr><td><span class="channel-badge" style="background:#EEF0FF;color:#585FFF">Google Search</span></td><td class="bold" style="text-align:right">824.000</td><td style="text-align:right;color:#555">1.199</td><td class="bold" style="text-align:right">687 NOK</td><td style="text-align:right;color:#555">iPhone, Mac</td><td class="good" style="text-align:right">5,1x</td><td><span class="status-pill pill-green">✓ Effektiv</span></td></tr>
+          <tr><td><span class="channel-badge" style="background:#E8FAFB;color:#2CC6D0">Meta</span></td><td class="bold" style="text-align:right">412.000</td><td style="text-align:right;color:#555">966</td><td class="bold" style="text-align:right">426 NOK</td><td style="text-align:right;color:#555">iPhone, iPad</td><td class="good" style="text-align:right">3,8x</td><td><span class="status-pill pill-green">✓ God CPA</span></td></tr>
+          <tr><td><span class="channel-badge" style="background:#FFF8EE;color:#FEA528">Progr./DOOH</span></td><td class="bold" style="text-align:right">247.000</td><td style="text-align:right;color:#555">446</td><td class="bold" style="text-align:right">554 NOK</td><td style="text-align:right;color:#555">iPhone</td><td class="warn" style="text-align:right">—</td><td><span class="status-pill pill-orange">Upper funnel</span></td></tr>
+          <tr><td><span class="channel-badge" style="background:#F0FDF7;color:#00C17C">LinkedIn</span></td><td class="bold" style="text-align:right">206.000</td><td style="text-align:right;color:#555">420</td><td class="bold" style="text-align:right">490 NOK</td><td style="text-align:right;color:#555">Mac (B2B)</td><td class="good" style="text-align:right">B2B</td><td><span class="status-pill pill-green">✓ B2B-fokus</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE 2: STYRINGSMODELL
+═══════════════════════════════════════════════════ -->
+<div class="page" id="page2">
+
+  <!-- WEEKLY SUMMARY -->
+  <div class="summary-card">
+    <div class="summary-week">Ukesoppsummering — Uke 24, 2025</div>
+    <div class="summary-title">📋 Tre signaler er grønne. To krever handling.</div>
+    <div class="summary-items">
+      <div class="summary-item"><div class="summary-dot" style="background:#00C17C"></div><span><strong>Total trafikk</strong> er 12% over baseline — bursttrykket fra V22–24 gir tydelig effekt. Ingen tiltak nødvendig.</span></div>
+      <div class="summary-item"><div class="summary-dot" style="background:#FEA528"></div><span><strong>Brand Search Uplift</strong> er under terskel for uke 24. Anbefaling: flytt 80k NOK fra Display til Brand Search i V25.</span></div>
+      <div class="summary-item"><div class="summary-dot" style="background:#00C17C"></div><span><strong>Inkrementell kostnad per session</strong> er stabil på 34 NOK — godt innenfor terskel på 45 NOK.</span></div>
+      <div class="summary-item"><div class="summary-dot" style="background:#FEA528"></div><span><strong>iPad konverteringsrate</strong> falt til 1,2% mot forventet 2,8%. Budskap eller målgruppe treffer ikke — vurder kreativt skifte.</span></div>
+      <div class="summary-item"><div class="summary-dot" style="background:#00C17C"></div><span><strong>Lokal trafikkindikator</strong> viser sterk Oslo-effekt (+18%) men Trondheim under baseline. Geo-trykk anbefales justert.</span></div>
+    </div>
+  </div>
+
+  <!-- DATA LAYERS -->
+  <div class="section">
+    <div class="section-header"><div class="section-tag tag-modell">Datamodell</div><div class="section-title">Vi tar beslutninger basert på styringsverktøyet</div></div>
+    <div class="data-layer-card leading"><div><div class="layer-tag" style="color:#585FFF">Ledende indikator</div><div class="layer-title">Merkevareparametere</div><div class="layer-subs">Brand search · Share of search · LLM-synlighet</div></div><div class="layer-right">Beveger seg FØR trafikken gjør det</div></div>
+    <div class="data-layer-card makro"><div><div class="layer-tag" style="color:#00C17C">Makro</div><div class="layer-title">Ekstern data</div><div class="layer-subs">Konkurrenter · Sesong · Vær · Rentenivå · Kronekurs</div></div><div class="layer-right">Faktorer utenfor egen kontroll som påvirker etterspørsel</div></div>
+    <div class="data-layer-card kobling"><div><div class="layer-tag" style="color:#2CC6D0">Kobling</div><div class="layer-title">Eplehusets egne data</div><div class="layer-subs">Nett + butikktrafikk · CRM · Servicebookinger</div></div><div class="layer-right">Kobler medieaktivitet mot faktisk forretningseffekt</div></div>
+    <div class="data-layer-card operativt"><div><div class="layer-tag" style="color:#FEA528">Operativt</div><div class="layer-title">Plattformdata</div><div class="layer-subs">Søk · Klikk · Visninger · Konvertering per kanal</div></div><div class="layer-right">Ukentlig drift og optimalisering</div></div>
+  </div>
+
+  <!-- 5 SIGNALS -->
+  <div class="section">
+    <div class="section-header"><div class="section-tag tag-signal">Styringssignaler</div><div class="section-title">5 signaler. Én beslutning per signal.</div><div class="section-sub">Terskelverdier definert ved oppstart — ikke skjønn</div></div>
+    <div class="signal-grid">
+      <div class="signal-card" style="border-top:3px solid #585FFF">
+        <div class="sig-num" style="background:#585FFF">1</div>
+        <div class="sig-title">Total trafikk</div>
+        <div class="sig-sub">Nett-sessions og butikktrafikk samlet mot baseline</div>
+        <div class="sig-value-row"><div class="sig-value">+12%</div><div class="sig-threshold">Terskel: ±5%</div></div>
+        <div class="sig-action ok">✓ Over baseline — ingen tiltak</div>
+      </div>
+      <div class="signal-card" style="border-top:3px solid #2CC6D0">
+        <div class="sig-num" style="background:#2CC6D0">2</div>
+        <div class="sig-title">Brand Search Uplift</div>
+        <div class="sig-sub">Søk på «Eplehuset» og «Eplehuset Mac» etter burst</div>
+        <div class="sig-value-row"><div class="sig-value" style="color:#FEA528">+3%</div><div class="sig-threshold">Terskel: +8%</div></div>
+        <div class="sig-action triggered">⚠ Under terskel → flytt budsjett til høy-intent søk</div>
+      </div>
+      <div class="signal-card" style="border-top:3px solid #FEA528">
+        <div class="sig-num" style="background:#FEA528">3</div>
+        <div class="sig-title">Inkr. kost/session</div>
+        <div class="sig-sub">Betaler vi for trafikk som uansett hadde kommet?</div>
+        <div class="sig-value-row"><div class="sig-value">34 NOK</div><div class="sig-threshold">Terskel: 45 NOK</div></div>
+        <div class="sig-action ok">✓ Innenfor terskel — stabil</div>
+      </div>
+      <div class="signal-card" style="border-top:3px solid #00C17C">
+        <div class="sig-num" style="background:#00C17C">4</div>
+        <div class="sig-title">Konv.rate per kat.</div>
+        <div class="sig-sub">Mac, iPhone, iPad og Watch separat</div>
+        <div class="sig-value-row"><div class="sig-value" style="color:#FF4D4D">iPad 1,2%</div><div class="sig-threshold">Terskel: 2,5%</div></div>
+        <div class="sig-action triggered">⚠ iPad under terskel → feil budskap eller målgruppe</div>
+      </div>
+      <div class="signal-card" style="border-top:3px solid #9B9FFF">
+        <div class="sig-num" style="background:#9B9FFF">5</div>
+        <div class="sig-title">Lokal trafikkind.</div>
+        <div class="sig-sub">Geo-søk, butikkbesøk, servicebookinger</div>
+        <div class="sig-value-row"><div class="sig-value">Oslo +18%</div><div class="sig-threshold">TRD under</div></div>
+        <div class="sig-action triggered">⚠ Trondheim svak → juster geo-trykk</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+     PAGE 3: MEDIAMODELL
+═══════════════════════════════════════════════════ -->
+<div class="page" id="page3">
+
+  <!-- SCENARIO COMPARISON -->
+  <div class="section">
+    <div class="section-header"><div class="section-tag tag-scenario">Scenariooptimalisering</div><div class="section-title">Samme budsjett — ulik fordeling</div><div class="section-sub">5 MNOK ukentlig budsjett</div></div>
+    <div class="grid-2">
+      <div class="panel">
+        <div class="panel-title"><div class="dot" style="background:#00C17C"></div>Scenariosammenligning — ukentlig inkrementell effekt (NOK)</div>
+        <div style="margin-bottom:16px">
+          <div class="scenario-bar-row"><div class="scenario-label">Nåværende</div><div class="scenario-bar-wrap"><div class="scenario-bar-fill" style="width:81%;background:#00C17C">4.278.827</div></div></div>
+          <div class="scenario-bar-row"><div class="scenario-label">Scenario A</div><div class="scenario-bar-wrap"><div class="scenario-bar-fill" style="width:99%;background:#585FFF">5.247.943 (+22,6%)</div></div></div>
+          <div class="scenario-bar-row"><div class="scenario-label">Scenario B</div><div class="scenario-bar-wrap"><div class="scenario-bar-fill" style="width:90%;background:#585FFF">4.776.082 (+11,6%)</div></div></div>
+          <div class="scenario-bar-row"><div class="scenario-label" style="font-weight:700;color:#585FFF">Scenario C ★</div><div class="scenario-bar-wrap"><div class="scenario-bar-fill" style="width:100%;background:#585FFF;box-shadow:0 0 8px rgba(88,95,255,.4)">5.271.325 (+23,2%)</div></div></div>
+          <div class="scenario-bar-row"><div class="scenario-label">Scenario D</div><div class="scenario-bar-wrap"><div class="scenario-bar-fill" style="width:56%;background:#FF9C86">2.966.338 (−30,7%)</div></div></div>
+        </div>
+        <div style="padding:10px;background:#F0FDF7;border-radius:8px;border-left:3px solid #00C17C;font-size:11px;color:#2F2B2B">
+          <strong>Scenario C løfter inkrementell effekt mest — uten å øke totalen.</strong><br>
+          <span style="color:#777;font-size:10px">Samme 5 MNOK, ulik kanalfordeling.</span>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-title"><div class="dot" style="background:#585FFF"></div>Beste scenario: C — ukentlig spend per kanal (NOK)</div>
+        <div id="scenarioChannelBars"></div>
+        <div style="display:flex;gap:12px;margin-top:10px;font-size:10px;">
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:10px;height:10px;background:#C5C7FF;border-radius:2px"></span>Nåværende</span>
+          <span style="display:flex;align-items:center;gap:4px"><span style="display:inline-block;width:10px;height:10px;background:#585FFF;border-radius:2px"></span>Scenario C</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- OMSETNINGSDEKOMPONERING -->
+  <div class="section">
+    <div class="section-header"><div class="section-tag tag-modell">Dekomponering</div><div class="section-title">Omsetningsdekomponering — hva driver salget?</div><div class="section-sub">Ukentlig, faktisk omsetning vs. kanalattribusjon</div></div>
+    <div class="panel">
+      <div style="font-size:11px;font-weight:700;color:#2F2B2B;margin-bottom:12px;text-align:center">Omsetningsdekomponering over tid (ukentlig)</div>
+      <canvas id="decompChart" height="160"></canvas>
+      <div style="margin-top:8px;font-style:italic;font-size:11px;color:#777;text-align:center">Faktisk omsetning (linje) brytes ned i bidrag per kanal — grunnlaget for å styre budsjettet</div>
+    </div>
+  </div>
+
+  <!-- RESPONSKURVER -->
+  <div class="section">
+    <div class="section-header"><div class="section-tag tag-scenario">Responskurver</div><div class="section-title">Spend vs. inkrementell effekt — juster slider for å simulere</div><div class="section-sub">Rød prikk = dagens spend · Flytt slider for å se effekt</div></div>
+    <!-- TOTAL EFFECT BOX -->
+    <div class="effect-summary">
+      <div class="effect-summary-main">
+        <div class="effect-label">Total simulert ukentlig inkrementell effekt</div>
+        <div class="effect-value" id="totalEffect">4.278.827 NOK</div>
+        <div class="effect-sub">Baseline (nåværende fordeling)</div>
+      </div>
+      <div>
+        <div class="effect-label">vs. baseline</div>
+        <div class="effect-delta" id="totalDelta" style="color:#FEA528">+0 NOK</div>
+        <div class="effect-vs" id="totalPct">0,0%</div>
+      </div>
+      <div>
+        <div class="effect-label">Totalt ukentlig spend</div>
+        <div class="effect-delta" id="totalSpend" style="color:#fff">96.200 NOK</div>
+      </div>
+    </div>
+    <div class="curve-grid" id="curveGrid"></div>
+  </div>
+</div>
+
+</div><!-- /main -->
+
+<!-- AI FAB -->
+<button class="ai-fab" onclick="toggleAI()" title="Spør styringsverktøyet">
+  🤖
+  <div class="ai-fab-badge">AI</div>
+</button>
+
+<!-- AI PANEL -->
+<div class="ai-overlay" id="aiPanel">
+  <div class="ai-header">
+    <div class="ai-header-title">🤖 <span>Styringsassistent</span></div>
+    <div class="ai-close" onclick="toggleAI()">✕</div>
+  </div>
+  <div class="ai-quick-btns">
+    <div class="ai-quick-btn" onclick="askQuick(this)">Hva bør vi prioritere nå?</div>
+    <div class="ai-quick-btn" onclick="askQuick(this)">Hvorfor faller iPad?</div>
+    <div class="ai-quick-btn" onclick="askQuick(this)">Beste scenario denne uken?</div>
+    <div class="ai-quick-btn" onclick="askQuick(this)">Gi meg ukesoppsummering</div>
+  </div>
+  <div class="ai-messages" id="aiMessages">
+    <div class="ai-msg ai">Hei! Jeg er koblet til styringsverktøyet og kan svare på spørsmål om mediedata, signaler, scenarioer og anbefalinger. Hva lurer du på?</div>
+  </div>
+  <div class="ai-input-row">
+    <input class="ai-input" id="aiInput" placeholder="Still et spørsmål om dataen..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button class="ai-send" onclick="sendMsg()">Send</button>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<div class="dash-footer">
+  <span class="footer-brand">mood × Eplehuset</span>
+  <span class="footer-sep">|</span>
+  <span>Styringsverktøy v0.3</span>
+  <span class="footer-sep">|</span>
+  <span>Data oppdatert: 15. juni 2025</span>
+  <span class="footer-sep">|</span>
+  <span>Periode: <span id="footerPeriod" style="font-weight:600;color:#555">Q2 2025</span></span>
+</div>
+
+<script>
+// ── PERIOD ──
+var periodData={'4u':['14.1k','▲+8%','3,5%','▲+0,2pp','3,9x','▲+0,2x','82%','2,5M av 3,1M','12','▲+4 siste 4u','109','nær snitt'],'q':['47.2k','▲+12%','3,8%','▲+0,4pp','4,2x','▲+0,6x','68%','2,1M av 3,1M','38','▲+14 vs Q1','112','▲ over snitt'],'hy':['89.4k','▲+9%','3,6%','▲+0,3pp','4,0x','▲+0,4x','68%','samlet H1','61','▲+22 vs H1-24','107','nær snitt'],'12m':['184k','▲+7%','3,4%','▲+0,2pp','3,8x','▲+0,3x','68%','samlet 2025','98','▲+31 vs 2024','105','stabil']};
+var periodLabels={'4u':'4 uker','q':'Q2 2025','hy':'H1 2025','12m':'12 mnd'};
+function setPeriod(el,p){document.querySelectorAll('.tpill').forEach(function(e){e.classList.remove('active')});el.classList.add('active');var d=periodData[p];for(var i=1;i<=6;i++){document.getElementById('kpi'+i).textContent=d[(i-1)*2];document.getElementById('kpi'+i+'d').textContent=d[(i-1)*2+1]}document.getElementById('footerPeriod').textContent=periodLabels[p]}
+function toggleCompare(){var btn=document.getElementById('compareBtn');btn.classList.toggle('on');btn.querySelector('span').textContent=btn.classList.contains('on')?'vs. forrige: PÅ':'vs. forrige'}
+function showPage(n,el){document.querySelectorAll('.page').forEach(function(p){p.classList.remove('active')});document.querySelectorAll('.page-btn').forEach(function(b){b.classList.remove('active')});document.getElementById('page'+n).classList.add('active');el.classList.add('active')}
+
+// ── BURST TABLE ──
+var channels=[{name:'Google Search',color:'#585FFF',hi:'#585FFF',mid:'#9B9FFF',lo:'#C5C7FF',pattern:[0,0,1,1,2,2,3,3,2,2,3,2,1]},{name:'Google Display',color:'#9B9FFF',hi:'#9B9FFF',mid:'#C5C7FF',lo:'#E0E0FF',pattern:[0,0,0,1,1,2,2,2,1,1,2,1,0]},{name:'Meta',color:'#2CC6D0',hi:'#2CC6D0',mid:'#7DDDE3',lo:'#C5F0F3',pattern:[0,1,1,2,2,3,3,2,2,3,3,2,1]},{name:'LinkedIn',color:'#00C17C',hi:'#00C17C',mid:'#5DDDBA',lo:'#B3F0DC',pattern:[0,0,1,1,1,1,2,2,2,2,2,1,1]},{name:'DOOH',color:'#FEA528',hi:'#FEA528',mid:'#FFCA6A',lo:'#FFE4B0',pattern:[0,0,0,0,2,2,0,0,2,2,3,2,0]}];
+var tbody=document.getElementById('burstBody');
+channels.forEach(function(ch){var tr=document.createElement('tr');var nameTd=document.createElement('td');nameTd.className='burst-ch-name';nameTd.innerHTML='<span style="color:'+ch.color+'">'+ch.name+'</span>';tr.appendChild(nameTd);ch.pattern.forEach(function(level,i){var td=document.createElement('td');td.style.padding='2px';var isNow=(i===10);var bg=isNow?'#FEA528':(level===3?ch.hi:level===2?ch.mid:level===1?ch.lo:'#F0F0F4');td.innerHTML='<div class="burst-cell-div" style="background:'+bg+(isNow?';box-shadow:0 0 4px rgba(254,165,40,.5)':'')+'"></div>';tr.appendChild(td)});tbody.appendChild(tr)});
+
+// ── SCENARIO CHANNEL BARS ──
+var scenarioChannels=[{name:'Google Ads Søk',now:4000,c:9500},{name:'Google Brand Søk',now:8000,c:12000},{name:'Facebook Ads',now:45000,c:48000},{name:'Snapchat',now:44000,c:46000},{name:'YouTube',now:7000,c:5000},{name:'Radio',now:9000,c:4000},{name:'Performance Max',now:88000,c:120000},{name:'Microsoft Ads',now:1000,c:800},{name:'DV360/Display',now:8000,c:12000},{name:'TikTok',now:18000,c:22000},{name:'DM',now:16000,c:14000}];
+var scWrap=document.getElementById('scenarioChannelBars');
+var scMax=120000;
+scenarioChannels.forEach(function(ch){
+  var row=document.createElement('div');row.style.cssText='display:flex;align-items:center;gap:6px;margin-bottom:5px';
+  var lbl=document.createElement('div');lbl.style.cssText='font-size:10px;color:#555;width:110px;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis';lbl.textContent=ch.name;
+  var bars=document.createElement('div');bars.style.cssText='flex:1;display:flex;flex-direction:column;gap:2px';
+  var bNow=document.createElement('div');bNow.style.cssText='height:6px;background:#C5C7FF;border-radius:3px;width:'+(ch.now/scMax*100)+'%';
+  var bC=document.createElement('div');bC.style.cssText='height:6px;background:#585FFF;border-radius:3px;width:'+(ch.c/scMax*100)+'%';
+  bars.appendChild(bNow);bars.appendChild(bC);row.appendChild(lbl);row.appendChild(bars);scWrap.appendChild(row);
+});
+
+// ── OMSETNINGSDEKOMPONERING CHART ──
+(function(){
+  var weeks=[];for(var i=0;i<36;i++){var yr=i<18?'2024':'2025';var mo=String(((i%18)*2%12)+1).padStart(2,'0');weeks.push(yr+'-'+mo)}
+  var base=[11,11.5,10.8,11.2,10.5,20,12,13,11.5,12,14,10,12.5,13,14,15,21,14,13.5,14,15,14.5,15,16,14,15,16,16.5,23,15,16,16.5,17,16,17,17];
+  var channels2=[{l:'Google Søk',c:'rgba(88,95,255,0.8)'},{l:'Meta',c:'rgba(44,198,208,0.8)'},{l:'Performance Max',c:'rgba(0,193,124,0.8)'},{l:'Facebook Ads',c:'rgba(254,165,40,0.8)'},{l:'TikTok',c:'rgba(155,159,255,0.8)'},{l:'DV360',c:'rgba(255,156,134,0.8)'},{l:'LinkedIn',c:'rgba(88,200,150,0.8)'},{l:'Andre',c:'rgba(191,191,191,0.8)'}];
+  var datasets=channels2.map(function(ch,ci){return{label:ch.l,data:base.map(function(v){return(v*[0.18,0.14,0.12,0.10,0.08,0.06,0.05,0.04][ci]*0.25).toFixed(2)}),backgroundColor:ch.c,fill:true}});
+  datasets.push({label:'Faktisk omsetning',data:base,borderColor:'#2F2B2B',borderWidth:2,fill:false,tension:0.3,pointRadius:0,type:'line'});
+  var ctx=document.getElementById('decompChart').getContext('2d');
+  new Chart(ctx,{type:'bar',data:{labels:weeks,datasets:datasets},options:{responsive:true,maintainAspectRatio:true,plugins:{legend:{display:true,position:'top',labels:{font:{size:9},boxWidth:10,padding:8}}},scales:{x:{stacked:true,ticks:{font:{size:8},maxRotation:45}},y:{stacked:true,ticks:{font:{size:9},callback:function(v){return v+'M'}}}},interaction:{mode:'index',intersect:false}}});
+})();
+
+// ── RESPONSE CURVES (interactive) ──
+var curveData=[
+  {name:'Google Ads Søk',decay:0.50,maxSpend:30000,curSpend:4000,color:'#585FFF'},
+  {name:'Google Brand Søk',decay:0.49,maxSpend:100000,curSpend:8000,color:'#9B9FFF'},
+  {name:'Facebook Ads',decay:0.62,maxSpend:400000,curSpend:45000,color:'#2CC6D0'},
+  {name:'Snapchat',decay:0.74,maxSpend:250000,curSpend:44000,color:'#FEA528'},
+  {name:'YouTube',decay:0.55,maxSpend:400000,curSpend:7000,color:'#00C17C'},
+  {name:'Performance Max',decay:0.48,maxSpend:500000,curSpend:88000,color:'#FF9C86'},
+  {name:'TikTok',decay:0.49,maxSpend:90000,curSpend:18000,color:'#FEA528'},
+  {name:'DV360/Display',decay:0.62,maxSpend:600000,curSpend:8000,color:'#2CC6D0'},
+];
+
+var baselineTotal=0;
+var currentSpends={};
+curveData.forEach(function(ch){baselineTotal+=saturation(ch.curSpend,ch.decay,ch.maxSpend);currentSpends[ch.name]=ch.curSpend});
+
+function saturation(spend,decay,maxSpend){var alpha=3/maxSpend;return maxSpend*0.8*(1-Math.exp(-alpha*spend))*Math.pow(decay,0.1)}
+
+function formatNOK(v){if(v>=1000000)return(v/1000000).toFixed(2)+'M';if(v>=1000)return Math.round(v/1000)+'k';return Math.round(v).toString()}
+
+function updateTotals(){
+  var total=0,totalSp=0;
+  curveData.forEach(function(ch){total+=saturation(currentSpends[ch.name],ch.decay,ch.maxSpend);totalSp+=currentSpends[ch.name]});
+  var delta=total-baselineTotal;
+  document.getElementById('totalEffect').textContent=formatNOK(total)+' NOK';
+  document.getElementById('totalDelta').textContent=(delta>=0?'+':'')+formatNOK(delta)+' NOK';
+  document.getElementById('totalDelta').style.color=delta>=0?'#FEA528':'#FF9C86';
+  document.getElementById('totalPct').textContent=(delta>=0?'+':'')+(delta/baselineTotal*100).toFixed(1)+'%';
+  document.getElementById('totalSpend').textContent=formatNOK(totalSp)+' NOK';
+}
+
+var curveGrid=document.getElementById('curveGrid');
+curveData.forEach(function(ch){
+  var card=document.createElement('div');card.className='curve-card';
+  var pts=[];for(var x=0;x<=ch.maxSpend;x+=ch.maxSpend/80){pts.push({x:x,y:saturation(x,ch.decay,ch.maxSpend)})}
+  var curY=saturation(ch.curSpend,ch.decay,ch.maxSpend);
+  card.innerHTML='<div class="curve-card-title">'+ch.name+'</div><div class="curve-decay">decay='+ch.decay+'</div><div class="curve-canvas-wrap"><canvas id="cv_'+ch.name.replace(/[^a-z]/gi,'')+'"></canvas></div><div class="curve-effect-val" id="eff_'+ch.name.replace(/[^a-z]/gi,'')+'">Effekt: '+formatNOK(curY)+' NOK</div><div class="curve-slider-row"><input type="range" class="curve-slider" min="0" max="'+ch.maxSpend+'" value="'+ch.curSpend+'" id="sl_'+ch.name.replace(/[^a-z]/gi,'')+'" data-ch="'+ch.name+'" data-decay="'+ch.decay+'" data-max="'+ch.maxSpend+'"><span class="curve-spend-val" id="spv_'+ch.name.replace(/[^a-z]/gi,'')+'">'+formatNOK(ch.curSpend)+' NOK</span></div>';
+  curveGrid.appendChild(card);
+
+  // Draw chart after appending
+  setTimeout(function(c){
+    var cvId='cv_'+c.name.replace(/[^a-z]/gi,'');
+    var ctx2=document.getElementById(cvId).getContext('2d');
+    var chartPts=[];for(var x=0;x<=c.maxSpend;x+=c.maxSpend/60){chartPts.push({x:Math.round(x),y:parseFloat(saturation(x,c.decay,c.maxSpend).toFixed(0))})}
+    var curYini=saturation(c.curSpend,c.decay,c.maxSpend);
+    var chart=new Chart(ctx2,{type:'line',data:{datasets:[{data:chartPts,borderColor:c.color,borderWidth:2,fill:true,backgroundColor:c.color+'22',tension:0.4,pointRadius:0},{data:[{x:c.curSpend,y:curYini}],borderColor:'#FF4D4D',backgroundColor:'#FF4D4D',pointRadius:6,pointHoverRadius:8,showLine:false,type:'scatter'}]},options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return formatNOK(ctx.parsed.y)+' NOK'}}}},scales:{x:{type:'linear',ticks:{font:{size:7},maxTicksLimit:4,callback:function(v){return formatNOK(v)}},grid:{display:false}},y:{ticks:{font:{size:7},maxTicksLimit:4,callback:function(v){return formatNOK(v)}},grid:{color:'#F0F0F4'}}}}});
+    // Store chart ref
+    c._chart=chart;
+  },0,ch);
+});
+
+// Slider events
+document.addEventListener('input',function(e){
+  if(!e.target.classList.contains('curve-slider'))return;
+  var chName=e.target.dataset.ch;
+  var decay=parseFloat(e.target.dataset.decay);
+  var maxSpend=parseFloat(e.target.dataset.max);
+  var spend=parseFloat(e.target.value);
+  currentSpends[chName]=spend;
+  var eff=saturation(spend,decay,maxSpend);
+  var safeId=chName.replace(/[^a-z]/gi,'');
+  document.getElementById('spv_'+safeId).textContent=formatNOK(spend)+' NOK';
+  document.getElementById('eff_'+safeId).textContent='Effekt: '+formatNOK(eff)+' NOK';
+  // Update red dot on chart
+  var ch=curveData.find(function(c){return c.name===chName});
+  if(ch&&ch._chart){ch._chart.data.datasets[1].data=[{x:spend,y:eff}];ch._chart.update('none')}
+  updateTotals();
+});
+
+// ── AI CHAT ──
+var aiResponses={
+  'prioritere':['Basert på nåværende data er det to signaler som krever handling denne uken:\n\n<strong>1. Brand Search Uplift er under terskel</strong> — kun +3% mot krav om +8%. Anbefalingen er å flytte 80–100k NOK fra Google Display til Brand Search i V25.\n\n<strong>2. iPad konverteringsrate</strong> er på 1,2% mot terskelverdi 2,5%. Det tyder på budskap- eller målgruppemismatch. Vurder kreativt skifte eller smalere målgruppe.','Signal 2 og 4 viser rødt denne uken. Flytt budsjett fra Display til Brand Search, og revurder iPad-kreativer. De tre andre signalene er grønne.'],
+  'ipad':['iPad-konverteringsraten er på 1,2% mot forventet 2,5%. Dataen peker på to mulige årsaker:\n\n<strong>Budskap:</strong> Meta er sterkeste kanaldriver for iPad (37,8%), men CTR på Meta er 1,8% — gjennomsnittet for kategorien er 2,4%.\n\n<strong>Målgruppe:</strong> LinkedIn-trafikk konverterer godt på Mac (B2B), men iPad-segmentet er ikke definert like presist. Anbefaling: test et smalere segment (design/kreative yrker) og juster budskap mot konkret brukscase.','iPad-nedgangen på −4% vs Q1 kombinert med lav konverteringsrate indikerer at verken budskap eller kanal treffer optimalt. Meta-spend bør evalueres mot et smalere målgruppesegment.'],
+  'scenario':['Scenario C er beste alternativ denne uken. Det gir +23,2% inkrementell effekt på samme 5 MNOK-budsjett.\n\nHovedforskjellen fra nåværende: <strong>Performance Max skaleres kraftig opp</strong> (fra 88k til 120k ukentlig), Facebook Ads opprettholdes, mens Radio og YouTube trappes ned.\n\nDet er rom til å vokse på Performance Max-kurven — decay 0.48 betyr lav metning ved nåværende spend.','Scenario C dominerer. Flytt budsjett fra Radio og YouTube til Performance Max. Responskurven for Performance Max viser tydelig at vi er langt fra metningspunktet.'],
+  'oppsummering':['<strong>Ukesoppsummering — Uke 24, 2025</strong>\n\n✅ Total trafikk: +12% over baseline\n⚠️ Brand Search Uplift: +3% (terskel: +8%) — handling nødvendig\n✅ Inkrementell kost/session: 34 NOK (innenfor 45 NOK)\n⚠️ iPad konv.rate: 1,2% (terskel: 2,5%) — handling nødvendig\n✅ Lokal indikator: Oslo sterk, Trondheim svak\n\n<strong>Anbefalt tiltak:</strong> Flytt 80k fra Display til Brand Search. Test nytt iPad-budskap på Meta.','Tre av fem signaler er grønne. Prioriter Brand Search og iPad-kreativiteten denne uken.'],
+  'default':['Jeg har tilgang til alle datasettene i styringsverktøyet — mediedata, salgsdata, signaler og scenarioer. Kan du spesifisere hvilken del av dataen du vil dykke inn i?','Basert på tilgjengelig data kan jeg se at Q2 generelt er sterk, men to signaler krever oppmerksomhet. Vil du ha detaljer om et spesifikt signal eller kanal?']
+};
+
+function getAIResponse(msg){
+  var m=msg.toLowerCase();
+  if(m.indexOf('prioriter')>-1||m.indexOf('fokus')>-1||m.indexOf('handling')>-1)return aiResponses['prioritere'][Math.floor(Math.random()*2)];
+  if(m.indexOf('ipad')>-1||m.indexOf('konverter')>-1)return aiResponses['ipad'][Math.floor(Math.random()*2)];
+  if(m.indexOf('scenario')>-1||m.indexOf('budsjett')>-1||m.indexOf('fordeling')>-1)return aiResponses['scenario'][Math.floor(Math.random()*2)];
+  if(m.indexOf('oppsummer')>-1||m.indexOf('uke')>-1||m.indexOf('status')>-1)return aiResponses['oppsummering'][Math.floor(Math.random()*2)];
+  return aiResponses['default'][Math.floor(Math.random()*2)];
+}
+
+function toggleAI(){var p=document.getElementById('aiPanel');p.classList.toggle('open')}
+
+function sendMsg(){
+  var inp=document.getElementById('aiInput');
+  var msg=inp.value.trim();
+  if(!msg)return;
+  inp.value='';
+  var msgs=document.getElementById('aiMessages');
+  var userDiv=document.createElement('div');userDiv.className='ai-msg user';userDiv.textContent=msg;msgs.appendChild(userDiv);
+  var typing=document.createElement('div');typing.className='ai-typing';typing.innerHTML='<span></span><span></span><span></span>';msgs.appendChild(typing);
+  msgs.scrollTop=msgs.scrollHeight;
+  setTimeout(function(){
+    typing.remove();
+    var aiDiv=document.createElement('div');aiDiv.className='ai-msg ai';aiDiv.innerHTML=getAIResponse(msg).replace(/\n/g,'<br>');msgs.appendChild(aiDiv);msgs.scrollTop=msgs.scrollHeight;
+  },900+Math.random()*600);
+}
+
+function askQuick(el){
+  document.getElementById('aiInput').value=el.textContent;
+  sendMsg();
+}
+</script>
+</body>
+</html>
