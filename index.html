@@ -310,6 +310,28 @@ body{font-family:-apple-system,'Segoe UI',sans-serif;background:#F4F4F6;color:#2
 .cpu-table td.best{color:#00C17C;font-weight:700}
 .cpu-table td.warn{color:#FEA528;font-weight:700}
 .cpu-table tr.total-row td{background:#F7F7F9;font-weight:700;color:#2F2B2B}
+
+/* ── OPTIMALISERING RAD ── */
+.opt-row{border-top:1px solid #F0F0F4;padding:10px 16px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.opt-row.ok{background:#F0FDF7}
+.opt-row.warn{background:#FFF8EE}
+.opt-row.red{background:#FFF0F0}
+.opt-row.scale{background:#EEF0FF}
+.opt-status{display:flex;align-items:center;gap:5px;font-size:10px;font-weight:800;white-space:nowrap;flex-shrink:0;padding:4px 10px;border-radius:20px}
+.opt-status.ok{background:#E6FAF3;color:#00C17C}
+.opt-status.warn{background:#FFF3E0;color:#FEA528}
+.opt-status.red{background:#FFE8E8;color:#FF4D4D}
+.opt-status.scale{background:#EEF0FF;color:#585FFF}
+.opt-divider{width:1px;height:24px;background:#E0E0E8;flex-shrink:0}
+.opt-actions{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.opt-action{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:6px;font-size:10px;font-weight:600;white-space:nowrap}
+.opt-action.now{background:#2F2B2B;color:#fff}
+.opt-action.consider{background:#F4F4F6;color:#555;border:1px solid #E0E0E8}
+.opt-action.watch{background:#F7F7F9;color:#777;border:1px solid #EBEBEF}
+.opt-priority{margin-left:auto;font-size:9px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;padding:3px 8px;border-radius:20px;flex-shrink:0}
+.opt-priority.now{background:#2F2B2B;color:#fff}
+.opt-priority.consider{background:#FFF3E0;color:#FEA528}
+.opt-priority.watch{background:#F0F0F4;color:#999}
 </style>
 </head>
 <body>
@@ -745,6 +767,16 @@ body{font-family:-apple-system,'Segoe UI',sans-serif;background:#F4F4F6;color:#2
         <div class="metric-cell"><div class="metric-label">Visninger</div><div class="metric-val">4,1M</div><div class="metric-sub">totalt levert</div><div class="metric-delta delta-up">▲ +8%</div></div>
         <div class="metric-cell"><div class="metric-label">Brand search</div><div class="metric-val" style="color:#FEA528">+3%</div><div class="metric-sub">uplift etter burst</div><div class="metric-delta" style="color:#FEA528">⚠ mål: +8%</div></div>
       </div>
+      <div class="opt-row warn">
+        <div class="opt-status warn">⚠ Handling nødvendig</div>
+        <div class="opt-divider"></div>
+        <div class="opt-actions">
+          <div class="opt-action now">🔁 Flytt 80k NOK fra Display → Google Brand Søk V25–26</div>
+          <div class="opt-action consider">📍 Smalere geo-targeting Oslo 18–25 år</div>
+          <div class="opt-action watch">👁 Monitor brand search daglig neste 2 uker</div>
+        </div>
+        <div class="opt-priority now">Gjør nå</div>
+      </div>
     </div>
 
     <!-- iPHONE -->
@@ -787,6 +819,16 @@ body{font-family:-apple-system,'Segoe UI',sans-serif;background:#F4F4F6;color:#2
         <div class="metric-cell"><div class="metric-label">CPA</div><div class="metric-val">1.840 NOK</div><div class="metric-sub">per salg</div><div class="metric-delta delta-up">▼ vs 2.200 mål</div></div>
         <div class="metric-cell"><div class="metric-label">Klikkandel</div><div class="metric-val">61%</div><div class="metric-sub">av søkeklikk</div><div class="metric-delta delta-up">▲ mål: 55%</div></div>
         <div class="metric-cell"><div class="metric-label">Kost/solgt enh.</div><div class="metric-val" style="color:#00C17C">426 NOK</div><div class="metric-sub">vs mål 550</div><div class="metric-delta delta-up">✓ under mål</div></div>
+      </div>
+      <div class="opt-row scale">
+        <div class="opt-status scale">✦ Skaler</div>
+        <div class="opt-divider"></div>
+        <div class="opt-actions">
+          <div class="opt-action now">📈 Øk Google Search budsjett +15% — ROAS 5,1x gir rom</div>
+          <div class="opt-action consider">🛒 Test Performance Max for Shopping-konverteringer</div>
+          <div class="opt-action watch">👁 Observer impr.share — nå 61%, mål 70%</div>
+        </div>
+        <div class="opt-priority consider">Vurder</div>
       </div>
     </div>
 
@@ -833,6 +875,17 @@ body{font-family:-apple-system,'Segoe UI',sans-serif;background:#F4F4F6;color:#2
         <div class="metric-cell"><div class="metric-label">Dekning</div><div class="metric-val">52%</div><div class="metric-sub">av målgruppen</div><div class="metric-delta delta-neutral">— mål: 55%</div></div>
         <div class="metric-cell"><div class="metric-label">Kost/solgt enh.</div><div class="metric-val" style="color:#FEA528">687 NOK</div><div class="metric-sub">vs mål 600</div><div class="metric-delta" style="color:#FEA528">⚠ over mål</div></div>
       </div>
+      <div class="opt-row red">
+        <div class="opt-status red">🔴 Kritisk avvik</div>
+        <div class="opt-divider"></div>
+        <div class="opt-actions">
+          <div class="opt-action now">🎯 Bytt Meta-segment: test design/kreative yrker + studenter</div>
+          <div class="opt-action now">✏️ Nytt budskap: brukscase fremfor produkt (kreativitet, skole)</div>
+          <div class="opt-action consider">📉 Skaler ned Meta-spend 20% inntil konv.rate bedres</div>
+          <div class="opt-action watch">👁 A/B test ny kreativ vs. eksisterende — evaluer V26</div>
+        </div>
+        <div class="opt-priority now">Gjør nå</div>
+      </div>
     </div>
 
     <!-- WATCH -->
@@ -878,6 +931,16 @@ body{font-family:-apple-system,'Segoe UI',sans-serif;background:#F4F4F6;color:#2
         <div class="metric-cell"><div class="metric-label">ROAS</div><div class="metric-val" style="color:#00C17C">4,8x</div><div class="metric-sub">konfirmasjon-burst</div><div class="metric-delta delta-up">▲ mål: 3,5x</div></div>
         <div class="metric-cell"><div class="metric-label">Kost/solgt enh.</div><div class="metric-val" style="color:#00C17C">513 NOK</div><div class="metric-sub">vs mål 650</div><div class="metric-delta delta-up">✓ under mål</div></div>
       </div>
+      <div class="opt-row ok">
+        <div class="opt-status ok">✓ På plan — skaler</div>
+        <div class="opt-divider"></div>
+        <div class="opt-actions">
+          <div class="opt-action now">🚀 Dokumenter gave-targeting setup → mal for 17. mai 2027</div>
+          <div class="opt-action consider">💰 Test forsiktig budsjettøkning Meta +10% — frekvens er 3,4 (grense)</div>
+          <div class="opt-action watch">👁 Følg med på ROAS ukentlig — hold over 3,5x terskel</div>
+        </div>
+        <div class="opt-priority watch">Observer</div>
+      </div>
     </div>
   </div>
 
@@ -888,11 +951,11 @@ body{font-family:-apple-system,'Segoe UI',sans-serif;background:#F4F4F6;color:#2
 
       <div class="rf-card" style="border-top:3px solid #2CC6D0">
         <div class="rf-cat-name" style="color:#2CC6D0">💻 Mac</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;font-size:9px;font-weight:700;color:#999;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid #F0F0F4;margin-bottom:6px"><span>Kanal</span><span style="text-align:right">Rekkevidde</span><span style="text-align:right">Frekvens</span></div>
-        <div class="rf-row"><div class="rf-ch"><div class="rf-ch-dot" style="background:#9B9FFF"></div>DOOH</div><div class="rf-vals"><div class="rf-reach">184k</div><div class="rf-freq">f: 4,1</div></div></div>
-        <div class="rf-row"><div class="rf-ch"><div class="rf-ch-dot" style="background:#585FFF"></div>YouTube</div><div class="rf-vals"><div class="rf-reach">142k</div><div class="rf-freq">f: 2,8</div></div></div>
-        <div class="rf-row"><div class="rf-ch"><div class="rf-ch-dot" style="background:#2CC6D0"></div>Meta</div><div class="rf-vals"><div class="rf-reach">218k</div><div class="rf-freq">f: 2,4</div></div></div>
-        <div class="rf-row"><div class="rf-ch"><div class="rf-ch-dot" style="background:#9B9FFF"></div>Display</div><div class="rf-vals"><div class="rf-reach">96k</div><div class="rf-freq">f: 5,2</div></div></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 60px;font-size:9px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.4px;padding-bottom:6px;border-bottom:1px solid #F0F0F4;margin-bottom:6px"><span>Kanal</span><span style="text-align:right">Rekkevidde</span><span style="text-align:right">Frekvens</span></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 60px;align-items:center;padding:5px 0;border-bottom:1px solid #F7F7F9"><div class="rf-ch"><div class="rf-ch-dot" style="background:#9B9FFF"></div>DOOH</div><div style="font-size:11px;font-weight:700;color:#2F2B2B;text-align:right">184k</div><div style="font-size:11px;color:#777;text-align:right">f: 4,1</div></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 60px;align-items:center;padding:5px 0;border-bottom:1px solid #F7F7F9"><div class="rf-ch"><div class="rf-ch-dot" style="background:#585FFF"></div>YouTube</div><div style="font-size:11px;font-weight:700;color:#2F2B2B;text-align:right">142k</div><div style="font-size:11px;color:#777;text-align:right">f: 2,8</div></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 60px;align-items:center;padding:5px 0;border-bottom:1px solid #F7F7F9"><div class="rf-ch"><div class="rf-ch-dot" style="background:#2CC6D0"></div>Meta</div><div style="font-size:11px;font-weight:700;color:#2F2B2B;text-align:right">218k</div><div style="font-size:11px;color:#777;text-align:right">f: 2,4</div></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 60px;align-items:center;padding:5px 0"><div class="rf-ch"><div class="rf-ch-dot" style="background:#9B9FFF"></div>Display</div><div style="font-size:11px;font-weight:700;color:#2F2B2B;text-align:right">96k</div><div style="font-size:11px;color:#777;text-align:right">f: 5,2</div></div>
         <div style="margin-top:10px;padding-top:8px;border-top:1px solid #F0F0F4;display:flex;justify-content:space-between;">
           <div><div style="font-size:9px;color:#999;font-weight:700;text-transform:uppercase">Unik dekning</div><div style="font-size:16px;font-weight:800;color:#2CC6D0">68%</div><div style="font-size:9px;color:#777">av målgruppe</div></div>
           <div style="text-align:right"><div style="font-size:9px;color:#999;font-weight:700;text-transform:uppercase">Snitt freq.</div><div style="font-size:16px;font-weight:800;color:#2F2B2B">3,2</div><div style="font-size:9px;color:#777">mål: 3,0</div></div>
@@ -901,9 +964,9 @@ body{font-family:-apple-system,'Segoe UI',sans-serif;background:#F4F4F6;color:#2
 
       <div class="rf-card" style="border-top:3px solid #FEA528">
         <div class="rf-cat-name" style="color:#FEA528">📱 iPhone</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;font-size:9px;font-weight:700;color:#999;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid #F0F0F4;margin-bottom:6px"><span>Kanal</span><span style="text-align:right">Klikk</span><span style="text-align:right">Klikkandel</span></div>
-        <div class="rf-row"><div class="rf-ch"><div class="rf-ch-dot" style="background:#585FFF"></div>Google Søk</div><div class="rf-vals"><div class="rf-reach">18.4k</div><div class="rf-freq">61%</div></div></div>
-        <div class="rf-row"><div class="rf-ch"><div class="rf-ch-dot" style="background:#585FFF"></div>Google Shopping</div><div class="rf-vals"><div class="rf-reach">9.2k</div><div class="rf-freq">44%</div></div></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 70px;font-size:9px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.4px;padding-bottom:6px;border-bottom:1px solid #F0F0F4;margin-bottom:6px"><span>Kanal</span><span style="text-align:right">Klikk</span><span style="text-align:right">Klikkandel</span></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 70px;align-items:center;padding:5px 0;border-bottom:1px solid #F7F7F9"><div class="rf-ch"><div class="rf-ch-dot" style="background:#585FFF"></div>Google Søk</div><div style="font-size:11px;font-weight:700;color:#2F2B2B;text-align:right">18.4k</div><div style="font-size:11px;color:#777;text-align:right">61%</div></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 70px;align-items:center;padding:5px 0"><div class="rf-ch"><div class="rf-ch-dot" style="background:#585FFF"></div>Google Shopping</div><div style="font-size:11px;font-weight:700;color:#2F2B2B;text-align:right">9.2k</div><div style="font-size:11px;color:#777;text-align:right">44%</div></div>
         <div style="margin-top:10px;padding-top:8px;border-top:1px solid #F0F0F4;display:flex;justify-content:space-between;">
           <div><div style="font-size:9px;color:#999;font-weight:700;text-transform:uppercase">Totale klikk</div><div style="font-size:16px;font-weight:800;color:#FEA528">27.6k</div><div style="font-size:9px;color:#777">mot søkevolum</div></div>
           <div style="text-align:right"><div style="font-size:9px;color:#999;font-weight:700;text-transform:uppercase">Impr.share</div><div style="font-size:16px;font-weight:800;color:#2F2B2B">61%</div><div style="font-size:9px;color:#00C17C">✓ over mål</div></div>
@@ -913,10 +976,10 @@ body{font-family:-apple-system,'Segoe UI',sans-serif;background:#F4F4F6;color:#2
 
       <div class="rf-card" style="border-top:3px solid #585FFF">
         <div class="rf-cat-name" style="color:#585FFF">📟 iPad</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;font-size:9px;font-weight:700;color:#999;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid #F0F0F4;margin-bottom:6px"><span>Kanal</span><span style="text-align:right">Rekkevidde</span><span style="text-align:right">Frekvens</span></div>
-        <div class="rf-row"><div class="rf-ch"><div class="rf-ch-dot" style="background:#585FFF"></div>YouTube</div><div class="rf-vals"><div class="rf-reach">88k</div><div class="rf-freq">f: 2,2</div></div></div>
-        <div class="rf-row"><div class="rf-ch"><div class="rf-ch-dot" style="background:#2CC6D0"></div>Meta</div><div class="rf-vals"><div class="rf-reach">124k</div><div class="rf-freq">f: 2,6</div></div></div>
-        <div class="rf-row"><div class="rf-ch"><div class="rf-ch-dot" style="background:#585FFF"></div>Google Søk</div><div class="rf-vals"><div class="rf-reach">6.2k</div><div class="rf-freq">klikk</div></div></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 60px;font-size:9px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.4px;padding-bottom:6px;border-bottom:1px solid #F0F0F4;margin-bottom:6px"><span>Kanal</span><span style="text-align:right">Rekkevidde</span><span style="text-align:right">Frekvens</span></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 60px;align-items:center;padding:5px 0;border-bottom:1px solid #F7F7F9"><div class="rf-ch"><div class="rf-ch-dot" style="background:#585FFF"></div>YouTube</div><div style="font-size:11px;font-weight:700;color:#2F2B2B;text-align:right">88k</div><div style="font-size:11px;color:#777;text-align:right">f: 2,2</div></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 60px;align-items:center;padding:5px 0;border-bottom:1px solid #F7F7F9"><div class="rf-ch"><div class="rf-ch-dot" style="background:#2CC6D0"></div>Meta</div><div style="font-size:11px;font-weight:700;color:#2F2B2B;text-align:right">124k</div><div style="font-size:11px;color:#777;text-align:right">f: 2,6</div></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 60px;align-items:center;padding:5px 0"><div class="rf-ch"><div class="rf-ch-dot" style="background:#585FFF"></div>Google Søk</div><div style="font-size:11px;font-weight:700;color:#2F2B2B;text-align:right">6.2k</div><div style="font-size:11px;color:#777;text-align:right">klikk</div></div>
         <div style="margin-top:10px;padding-top:8px;border-top:1px solid #F0F0F4;display:flex;justify-content:space-between;">
           <div><div style="font-size:9px;color:#999;font-weight:700;text-transform:uppercase">Unik dekning</div><div style="font-size:16px;font-weight:800;color:#585FFF">52%</div><div style="font-size:9px;color:#777">av målgruppe</div></div>
           <div style="text-align:right"><div style="font-size:9px;color:#999;font-weight:700;text-transform:uppercase">Snitt freq.</div><div style="font-size:16px;font-weight:800;color:#2F2B2B">2,4</div><div style="font-size:9px;color:#FEA528">⚠ mål: 3,0</div></div>
@@ -926,10 +989,10 @@ body{font-family:-apple-system,'Segoe UI',sans-serif;background:#F4F4F6;color:#2
 
       <div class="rf-card" style="border-top:3px solid #00C17C">
         <div class="rf-cat-name" style="color:#00C17C">⌚ Watch</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;font-size:9px;font-weight:700;color:#999;text-transform:uppercase;padding-bottom:6px;border-bottom:1px solid #F0F0F4;margin-bottom:6px"><span>Kanal</span><span style="text-align:right">Rekkevidde</span><span style="text-align:right">Frekvens</span></div>
-        <div class="rf-row"><div class="rf-ch"><div class="rf-ch-dot" style="background:#2CC6D0"></div>Meta</div><div class="rf-vals"><div class="rf-reach">76k</div><div class="rf-freq">f: 3,4</div></div></div>
-        <div class="rf-row"><div class="rf-ch"><div class="rf-ch-dot" style="background:#585FFF"></div>YouTube</div><div class="rf-vals"><div class="rf-reach">52k</div><div class="rf-freq">f: 2,1</div></div></div>
-        <div class="rf-row"><div class="rf-ch"><div class="rf-ch-dot" style="background:#585FFF"></div>Google Søk</div><div class="rf-vals"><div class="rf-reach">4.8k</div><div class="rf-freq">klikk</div></div></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 60px;font-size:9px;font-weight:700;color:#999;text-transform:uppercase;letter-spacing:.4px;padding-bottom:6px;border-bottom:1px solid #F0F0F4;margin-bottom:6px"><span>Kanal</span><span style="text-align:right">Rekkevidde</span><span style="text-align:right">Frekvens</span></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 60px;align-items:center;padding:5px 0;border-bottom:1px solid #F7F7F9"><div class="rf-ch"><div class="rf-ch-dot" style="background:#2CC6D0"></div>Meta</div><div style="font-size:11px;font-weight:700;color:#2F2B2B;text-align:right">76k</div><div style="font-size:11px;color:#777;text-align:right">f: 3,4</div></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 60px;align-items:center;padding:5px 0;border-bottom:1px solid #F7F7F9"><div class="rf-ch"><div class="rf-ch-dot" style="background:#585FFF"></div>YouTube</div><div style="font-size:11px;font-weight:700;color:#2F2B2B;text-align:right">52k</div><div style="font-size:11px;color:#777;text-align:right">f: 2,1</div></div>
+        <div style="display:grid;grid-template-columns:1fr 70px 60px;align-items:center;padding:5px 0"><div class="rf-ch"><div class="rf-ch-dot" style="background:#585FFF"></div>Google Søk</div><div style="font-size:11px;font-weight:700;color:#2F2B2B;text-align:right">4.8k</div><div style="font-size:11px;color:#777;text-align:right">klikk</div></div>
         <div style="margin-top:10px;padding-top:8px;border-top:1px solid #F0F0F4;display:flex;justify-content:space-between;">
           <div><div style="font-size:9px;color:#999;font-weight:700;text-transform:uppercase">Unik dekning</div><div style="font-size:16px;font-weight:800;color:#00C17C">48%</div><div style="font-size:9px;color:#777">av målgruppe</div></div>
           <div style="text-align:right"><div style="font-size:9px;color:#999;font-weight:700;text-transform:uppercase">Snitt freq.</div><div style="font-size:16px;font-weight:800;color:#2F2B2B">2,9</div><div style="font-size:9px;color:#00C17C">✓ mål: 3,0</div></div>
